@@ -88,9 +88,13 @@ function sampleHistory(values, maxPoints = 160) {
   return sampled;
 }
 
-function mapQuote(company, result) {
+function mapQuote(company, result, historyResult = result, historyError = null) {
   const meta = result.meta || {};
   const quote = result.indicators && result.indicators.quote ? result.indicators.quote[0] : {};
+  const historyMeta = historyResult && historyResult.meta ? historyResult.meta : {};
+  const historyQuote = historyResult && historyResult.indicators && historyResult.indicators.quote
+    ? historyResult.indicators.quote[0]
+    : {};
   const closes = (Array.isArray(quote.close) ? quote.close : []).filter((v) => asNumber(v) !== null);
   // Der Vortagesschluss kommt aus der Tagesreihe: meta.previousClose fehlt bei
   // manchen Werten, meta.chartPreviousClose bezieht sich auf den Range-Beginn.
@@ -126,7 +130,10 @@ function mapQuote(company, result) {
     marketTime: meta.regularMarketTime
       ? new Date(meta.regularMarketTime * 1000).toISOString()
       : null,
-    history: sampleHistory(quote.close),
+    history: sampleHistory(historyQuote.close),
+    historyPeriod: typeof historyMeta.range === 'string' ? historyMeta.range : null,
+    historyInterval: typeof historyMeta.dataGranularity === 'string' ? historyMeta.dataGranularity : null,
+    historyError,
   };
 }
 
@@ -152,11 +159,11 @@ function createQuoteService(options = {}) {
   let cache = { at: 0, payload: null };
   let pending = null;
 
-  async function fetchChart(ticker) {
+  async function fetchChart(ticker, range = '1y', interval = '1d') {
     let lastError = null;
     for (const host of hosts) {
       try {
-        const url = `${host}/v8/finance/chart/${encodeURIComponent(ticker)}?range=1y&interval=1d`;
+        const url = `${host}/v8/finance/chart/${encodeURIComponent(ticker)}?range=${encodeURIComponent(range)}&interval=${encodeURIComponent(interval)}`;
         const response = await fetchImpl(url, {
           signal: AbortSignal.timeout(requestTimeoutMs),
           headers: { 'User-Agent': 'dax-dashboard/1.0', Accept: 'application/json' },
@@ -185,7 +192,22 @@ function createQuoteService(options = {}) {
     const companies = [INDEX, ...CONSTITUENTS];
     const results = await mapLimit(companies, 6, async (company) => {
       try {
-        return { company, quote: mapQuote(company, await fetchChart(company.yahoo)) };
+        const [result, history] = await Promise.all([
+          fetchChart(company.yahoo, '1y', '1d'),
+          fetchChart(company.yahoo, '1d', '5m').then(
+            (value) => ({ value }),
+            (error) => ({ error }),
+          ),
+        ]);
+        return {
+          company,
+          quote: mapQuote(
+            company,
+            result,
+            history.value || null,
+            history.error ? history.error.message : null,
+          ),
+        };
       } catch (error) {
         return { company, error: error.message };
       }
