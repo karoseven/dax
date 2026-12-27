@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DAX-Dashboard – alle 40 Werte im Überblick</title>
   <meta name="description" content="Aktuelle Kurse aller DAX-Unternehmen mit Veränderung, Tages- und 52-Wochen-Spanne, Volumen, Chart und Indexgewicht.">
-  <link rel="stylesheet" href="/styles.css">
+  <meta name="dax-data-mode" content="api">
+  <link rel="stylesheet" href="./styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
 </head>
 <body>
@@ -38,7 +39,7 @@
       <button id="refresh" type="button" class="button">Aktualisieren</button>
       <label class="auto-refresh">
         <input id="auto-refresh" type="checkbox" checked>
-        Auto-Refresh (60 s)
+        <span id="auto-refresh-label">Auto-Refresh (60 s)</span>
       </label>
     </section>
 
@@ -54,12 +55,13 @@
 
   <footer class="footer">
     <p>
-      Kursdaten: Yahoo Finance (XETRA, in der Regel um ca. 15–20 Minuten verzögert).
+      Kursdaten: Yahoo Finance (XETRA, in der Regel verzögert). Auf GitHub Pages kommt die
+      Aktualisierungsfrequenz der GitHub-Actions-Läufe hinzu.
       Indexzusammensetzung und Gewichtung: Stand November 2026.
       Alle Angaben ohne Gewähr – keine Anlageberatung.
     </p>
   </footer>
 
-  <script src="/app.js" defer></script>
+  <script src="./app.js" defer></script>
 </body>
 </html>

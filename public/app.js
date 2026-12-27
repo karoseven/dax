@@ -17,8 +17,12 @@ const elements = {
   refresh: document.getElementById('refresh'),
   retry: document.getElementById('retry'),
   autoRefresh: document.getElementById('auto-refresh'),
+  autoRefreshLabel: document.getElementById('auto-refresh-label'),
   indexQuote: document.getElementById('index-quote'),
 };
+
+const dataMode = document.querySelector('meta[name="dax-data-mode"]')?.content || 'api';
+const quotesUrl = dataMode === 'static' ? './quotes.json' : './api/quotes';
 
 const priceFormat = new Intl.NumberFormat('de-DE', {
   style: 'currency',
@@ -279,8 +283,8 @@ async function loadQuotes() {
   elements.status.textContent = 'Kurse werden geladen …';
 
   try {
-    const response = await fetch('/api/quotes');
-    const payload = await response.json();
+    const response = await fetch(quotesUrl, { cache: 'no-store' });
+    const payload = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
 
     state.quotes = payload.quotes || [];
@@ -290,6 +294,7 @@ async function loadQuotes() {
     clearError();
 
     const parts = [`Stand: ${formatTime(payload.updatedAt)}`];
+    if (dataMode === 'static') parts.push('statischer GitHub-Pages-Datenstand');
     if (payload.stale) parts.push('Warnung: letzte erfolgreich geladene Daten (Cache), Aktualisierung fehlgeschlagen');
     if (state.errors.length) parts.push(`${state.errors.length} Werte konnten nicht geladen werden`);
     elements.status.textContent = parts.join(' · ');
@@ -307,6 +312,11 @@ async function loadQuotes() {
     state.loading = false;
     elements.refresh.disabled = false;
   }
+}
+
+if (dataMode === 'static') {
+  elements.autoRefreshLabel.textContent = 'Anzeige alle 60 s neu laden';
+  elements.refresh.textContent = 'Datenstand neu laden';
 }
 
 elements.search.addEventListener('input', (event) => {
