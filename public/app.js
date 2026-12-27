@@ -80,13 +80,13 @@ function element(tag, className, text) {
   return node;
 }
 
-function sparkline(history, trend) {
+function sparkline(history, trend, historyError = null) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'sparkline');
   svg.setAttribute('viewBox', '0 0 100 40');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Kursverlauf der letzten zwölf Monate');
+  svg.setAttribute('aria-label', 'Kursverlauf des letzten Handelstags in 5-Minuten-Intervallen');
 
   if (!Array.isArray(history) || history.length < 2) {
     const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -94,7 +94,7 @@ function sparkline(history, trend) {
     text.setAttribute('y', '22');
     text.setAttribute('fill', '#93a1b8');
     text.setAttribute('font-size', '6');
-    text.textContent = 'Keine Verlaufsdaten';
+    text.textContent = historyError ? 'Tagesverlauf derzeit nicht verfügbar' : 'Keine Verlaufsdaten';
     svg.appendChild(text);
     return svg;
   }
@@ -161,12 +161,21 @@ function buildCard(quote) {
     detailRow('Kurszeit', quote.marketTime ? formatTime(quote.marketTime) : '–'),
   );
 
+  const chartLabel = quote.historyPeriod === '1d'
+    ? 'Tagesverlauf · letzter Handelstag · 5-Minuten-Schlusskurse'
+    : 'Kursverlauf';
+  const chart = element('div', 'chart');
+  chart.append(
+    element('div', 'chart-label', chartLabel),
+    sparkline(quote.history, trend, quote.historyError),
+  );
+
   const link = element('a', 'card-link', 'Auf Yahoo Finance öffnen ↗');
   link.href = `https://finance.yahoo.com/quote/${encodeURIComponent(quote.yahoo)}/`;
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
 
-  card.append(head, priceRow, sparkline(quote.history, trend), details, link);
+  card.append(head, priceRow, chart, details, link);
   return card;
 }
 
@@ -297,6 +306,8 @@ async function loadQuotes() {
     if (dataMode === 'static') parts.push('statischer GitHub-Pages-Datenstand');
     if (payload.stale) parts.push('Warnung: letzte erfolgreich geladene Daten (Cache), Aktualisierung fehlgeschlagen');
     if (state.errors.length) parts.push(`${state.errors.length} Werte konnten nicht geladen werden`);
+    const historyErrorCount = state.quotes.filter((quote) => quote.historyError).length;
+    if (historyErrorCount) parts.push(`${historyErrorCount} Tagesverläufe konnten nicht geladen werden`);
     elements.status.textContent = parts.join(' · ');
     if (payload.stale || (state.errors.length && !state.quotes.length)) {
       showError('Die Kursdaten konnten nicht vollständig aktualisiert werden.');

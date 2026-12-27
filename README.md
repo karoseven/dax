@@ -1,7 +1,7 @@
 # DAX-Dashboard
 
 Web-App, die die aktuellen Kurse **aller 40 DAX-Unternehmen** anzeigt – mit Veränderung zum Vortag,
-Tages- und 52-Wochen-Spanne, Eröffnungskurs, Volumen, 12-Monats-Chart, Branche, Sitz, Indexgewicht
+Tages- und 52-Wochen-Spanne, Eröffnungskurs, Volumen, Tageschart in 5-Minuten-Intervallen, Branche, Sitz, Indexgewicht
 und DAX-Zugehörigkeit sowie dem DAX-Indexstand selbst.
 
 ## Start
@@ -50,6 +50,7 @@ npm run build:pages
 ## Funktionen
 
 - Übersicht aller 40 DAX-Werte als Karten, inklusive DAX-Index oben rechts
+- Sichtbar beschrifteter Tagesgraph des letzten Handelstags mit Yahoo-1D-Daten in 5-Minuten-Intervallen
 - Suche nach Name oder Kürzel, Sortierung nach Name, Veränderung, Kurs und Indexgewicht
 - Gewinner/Verlierer, Spitzenreiter und Schlusslicht auf einen Blick
 - Auto-Refresh alle 60 Sekunden (abschaltbar) plus manueller Refresh;
@@ -63,7 +64,8 @@ npm run build:pages
 server.js           Node-HTTP-Server ohne Dependencies
                     - liefert die statischen Dateien aus public/
                     - /api/quotes: fragt Yahoo Finance (Chart-API, XETRA-Kürzel ".DE")
-                      serverseitig ab, begrenzt auf 6 parallele Requests, 60 s Cache
+                      serverseitig ab: Tagesreihe für Kennzahlen und 1D/5m-Reihe für den Graph,
+                      begrenzt auf 6 parallele Werte, 60 s Cache
                     - /api/health: einfacher Gesundheitscheck
 public/             Frontend in reinem HTML/CSS/JavaScript (kein Build-Schritt)
 scripts/build-pages.js
