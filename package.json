@@ -1,0 +1,15 @@
+{
+  "name": "dax-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web-App mit den aktuellen Kursen aller DAX-Unternehmen",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:pages": "node scripts/build-pages.js",
+    "test": "node --test test/api.test.js test/pages.test.js"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}

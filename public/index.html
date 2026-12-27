@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DAX-Dashboard – alle 40 Werte im Überblick</title>
+  <meta name="description" content="Aktuelle Kurse aller DAX-Unternehmen mit Veränderung, Tages- und 52-Wochen-Spanne, Volumen, Chart und Indexgewicht.">
+  <meta name="dax-data-mode" content="api">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>DAX-Dashboard</h1>
+        <p class="subtitle">Alle 40 DAX-Unternehmen auf einen Blick</p>
+      </div>
+      <div id="index-quote" class="index-quote" aria-live="polite">
+        <span class="index-label">DAX</span>
+        <span class="index-value">–</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls" aria-label="Filter und Aktualisierung">
+      <input id="search" type="search" placeholder="Unternehmen oder Kürzel suchen …" aria-label="Unternehmen suchen">
+      <label class="select-label">
+        Sortierung
+        <select id="sort">
+          <option value="name">Name (A–Z)</option>
+          <option value="changeDesc">Veränderung % (beste zuerst)</option>
+          <option value="changeAsc">Veränderung % (schlechteste zuerst)</option>
+          <option value="priceDesc">Kurs (absteigend)</option>
+          <option value="weightDesc">Indexgewicht</option>
+        </select>
+      </label>
+      <button id="refresh" type="button" class="button">Aktualisieren</button>
+      <label class="auto-refresh">
+        <input id="auto-refresh" type="checkbox" checked>
+        <span id="auto-refresh-label">Auto-Refresh (60 s)</span>
+      </label>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+    <div id="error" class="error-banner" hidden>
+      <span id="error-text"></span>
+      <button id="retry" type="button" class="button button-small">Erneut versuchen</button>
+    </div>
+
+    <section id="summary" class="summary" aria-label="Zusammenfassung"></section>
+    <section id="grid" class="grid" aria-label="DAX-Kurse"></section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Kursdaten: Yahoo Finance (XETRA, in der Regel verzögert). Auf GitHub Pages kommt die
+      Aktualisierungsfrequenz der GitHub-Actions-Läufe hinzu.
+      Indexzusammensetzung und Gewichtung: Stand November 2026.
+      Alle Angaben ohne Gewähr – keine Anlageberatung.
+    </p>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
